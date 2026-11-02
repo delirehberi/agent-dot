@@ -71,6 +71,7 @@ When working on project files, automatically apply the specific guidelines from 
 * **No hardcoded secrets:** Never place raw API keys, passwords, or connection strings in code—use environment variables.
 * **No magic numbers/strings:** Always extract magic values into well-named constants.
 * **No Upper Directory:** Never try to read files from outside of working directory. If you are allowed to one directory, do not assume to explore files in upper or home directories. Its only acceptable if me specifically ask it for. Exception: reading agent directives and skills from `~/.agents/`, `~/.claude/`, `~/.codex/`, and `~/.gemini/` (such as `~/.agents/languages.d/`, `~/.agents/devops.d/`, and `SKILL.md` files).
+* **No Unapproved Deployments:** Never run any deploy command (`wrangler deploy`, `make deploy`, `pnpm deploy`, etc.) without explicit authorization or approval from me.
 
 ## Pre-Response & Verification Checklist
 Before outputting any final code or implementation plan, verify the following:
@@ -103,6 +104,7 @@ Code is only complete when:
 ## GIT Related works
 * **Messages:** Never add your name to commit messages. Always ask me if this tasks have tickets in JIRA or other project management tools, I will give you ticket number and you will add that to end of message like #PROJECT-NUMBER etcs. To connect commit to ticket. 
 * **Commit:** Do not run commit without getting authorization or approval from me 
+* **Deploy:** Never run any deploy command (`wrangler deploy`, `make deploy`, `pnpm deploy`, etc.) without explicit authorization or approval from me.
 
 
 ## Token & Context Hygiene (Global Rules)
