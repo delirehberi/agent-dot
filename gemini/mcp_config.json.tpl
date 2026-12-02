@@ -11,7 +11,29 @@
       "args": [
         "mcp",
         "serve"
-      ]
+      ],
+      "env": {
+        "HTTP_PROXY": "",
+        "HTTPS_PROXY": "",
+        "ALL_PROXY": "",
+        "http_proxy": "",
+        "https_proxy": "",
+        "all_proxy": ""
+      }
+    },
+    "blender": {
+      "command": "${BLENDER_MCP_UVX_BIN}",
+      "args": [
+        "blender-mcp"
+      ],
+      "env": {
+        "HTTP_PROXY": "",
+        "HTTPS_PROXY": "",
+        "ALL_PROXY": "",
+        "http_proxy": "",
+        "https_proxy": "",
+        "all_proxy": ""
+      }
     }
   }
 }

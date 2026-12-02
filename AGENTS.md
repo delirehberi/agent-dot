@@ -107,6 +107,61 @@ Code is only complete when:
 * **Deploy:** Never run any deploy command (`wrangler deploy`, `make deploy`, `pnpm deploy`, etc.) without explicit authorization or approval from me.
 
 
+# graphify
+- **graphify** (`~/.agents/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
+When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
+
+## Tool & MCP Guardrails
+- **Figma MCP Check:** All Figma MCPs and plugins are disabled by default to save tokens. Whenever the user shares a `figma.com` URL, mentions Figma, or asks to implement a UI from a design, STOP immediately before writing code and remind the user: *"⚠️ Figma MCP is currently disabled. Run `figma-on` (which enables Figma across Claude, Codex, Antigravity, and Zed) before we continue, and remember to turn it off after!"*
+
+
+## Anti-slop rules (DO NOT)
+
+Slop = code that is statistically likely but adds no value. Before finishing,
+re-read your diff and delete anything that fails "is this actually needed?"
+
+### Design
+- DO NOT invent ad-hoc low-level primitives (e.g. hand-rolled lock+socket
+  combos, custom sync/IO wrappers). Fix the underlying design or reuse an
+  existing library/stdlib solution.
+- DO NOT validate at runtime what the type system can guarantee. Prefer
+  "parse, don't validate": encode invariants in types (e.g. a SortedVec
+  wrapper) instead of `assert is_sorted(x)` checks.
+- DO NOT keep facades, helpers, or wrappers "just in case" after a refactor.
+  If nothing but tests depends on it, delete it and its tests.
+- DO NOT pass extra data through side channels (dicts with bonus keys,
+  `**kwargs` bags, untyped "meta" fields). If the data matters, add it to
+  the real API with a type and docs. If it doesn't, remove it.
+- DO NOT create single-use abstractions: one-off named closures, structs,
+  classes, or one-method interfaces with exactly one implementation and one
+  consumer. Inline them.
+- DO NOT parse structured formats (JSON, XML, HTML, YAML, URLs, CSV) with
+  regexes or hand-escape strings. Use a proper parser/serializer.
+
+### Tests
+- DO NOT write paranoia tests: asserting things that can't happen,
+  `assert_not_called` on irrelevant mocks, or checks with no failure mode
+  worth catching.
+- DO NOT write change-detector tests that mirror the implementation line by
+  line (including log calls and metrics). Test behaviour and contracts, not
+  internals.
+- Every test must protect against a realistic regression. If you can't name
+  the bug it catches, don't add it.
+
+### Naming
+- DO NOT use thesaurus names (Nexus, Conduit, Orchestrator, Manager, Hub,
+  Engine, Fabric) when a plain name exists (`connect`, `Connection`, `Client`).
+  Add a qualifier only when it contrasts with a real alternative.
+- DO NOT abbreviate to save tokens (`import json as j`, `cfg2`, `tmpX`,
+  cryptic one-letter names outside tiny scopes). Use full names unless the
+  abbreviation is a common convention (`np`, `pd`, `ctx`, `i`).
+
+### Before you finish
+- Re-read the full diff. For each added function, class, test, check, or
+  parameter, ask: "Would the code be worse without this?" If not, delete it.
+- Prefer a smaller diff over a "complete-looking" one.
+
+
 ## Token & Context Hygiene (Global Rules)
 1. **Targeted File Reads**:
    - Before reading unfamiliar files over 200 lines, use `rg -n` (ripgrep) to locate exact line numbers and read only the relevant line range.
@@ -117,10 +172,3 @@ Code is only complete when:
    - Use `headroom_compress` on large tool outputs, logs, search results, JSON payloads, or file excerpts before reasoning over them across turns to save context window space.
    - Use `headroom_retrieve` (passing the `hash` from `headroom_compress` or `[... hash=<hash>]` compression markers) whenever exact uncompressed details are needed, rather than re-running commands or re-reading full files.
    - Use `headroom_stats` when inspecting session token and compression savings.
-
-# graphify
-- **graphify** (`~/.agents/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
-When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
-
-## Tool & MCP Guardrails
-- **Figma MCP Check:** All Figma MCPs and plugins are disabled by default to save tokens. Whenever the user shares a `figma.com` URL, mentions Figma, or asks to implement a UI from a design, STOP immediately before writing code and remind the user: *"⚠️ Figma MCP is currently disabled. Run `figma-on` (which enables Figma across Claude, Codex, Antigravity, and Zed) before we continue, and remember to turn it off after!"*

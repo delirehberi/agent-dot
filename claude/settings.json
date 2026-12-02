@@ -7,12 +7,12 @@
     "defaultMode": "plan"
   },
   "model": "sonnet",
-  "disableClaudeAiConnectors": true,
+  "disableClaudeAiConnectors": false,
   "enabledPlugins": {
     "agent-skills@addy-agent-skills": false,
     "engineering@synced": false,
     "searchfit-seo@synced": false,
-    "figma-suite@synced": true
+    "sentry@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "addy-agent-skills": {

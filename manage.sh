@@ -4,6 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 AGENTS_DIR="${AGENTS_DIR:-${SCRIPT_DIR}}"
 SECRETS_FILE="${AGENTS_DIR}/.env.secrets"
+CLAUDE_USER_CONFIG="${HOME}/.claude.json"
 
 require_secrets() {
   if [[ ! -f "${SECRETS_FILE}" ]]; then
@@ -29,6 +30,31 @@ get_secrets_vars() {
     | tr "\n" " "
 }
 
+merge_claude_mcp() {
+  local vars="$1"
+  local template="${AGENTS_DIR}/claude/mcp.servers.json.tpl"
+  local rendered merged
+
+  if [[ ! -f "${CLAUDE_USER_CONFIG}" ]]; then
+    echo "Error: ${CLAUDE_USER_CONFIG} not found. Start Claude Code once to create it, then re-run sync." >&2
+    return 1
+  fi
+
+  rendered="$(mktemp)"
+  merged="$(mktemp "${CLAUDE_USER_CONFIG}.XXXXXX")"
+  # Remove the temp files on return, whether or not the merge succeeded.
+  # shellcheck disable=SC2064
+  trap "rm -f '${rendered}' '${merged}'" RETURN
+
+  envsubst "${vars}" < "${template}" > "${rendered}"
+  # Add or replace the template's servers; keep any other user-scope servers and all non-MCP keys.
+  jq --slurpfile servers "${rendered}" \
+    '.mcpServers = ((.mcpServers // {}) + $servers[0].mcpServers)' \
+    "${CLAUDE_USER_CONFIG}" > "${merged}"
+  chmod 600 "${merged}"
+  mv "${merged}" "${CLAUDE_USER_CONFIG}"
+}
+
 sync_configs() {
   local vars
   load_secrets
@@ -49,8 +75,9 @@ sync_configs() {
   ln -sfn "${AGENTS_DIR}/AGENTS.md" "${HOME}/.claude/CLAUDE.md"
   ln -sfn "${AGENTS_DIR}/AGENTS.md" "${HOME}/.codex/AGENTS.md"
   ln -sfn "${AGENTS_DIR}/AGENTS.md" "${HOME}/.gemini/GEMINI.md"
-  ln -sfn "${AGENTS_DIR}/claude/settings.json" "${HOME}/.claude/settings.json"
-  rm -f "${HOME}/.claude/agents"
+  rm -f "${HOME}/.claude/settings.json" "${HOME}/.claude/agents"
+  cp "${AGENTS_DIR}/claude/settings.json" "${HOME}/.claude/settings.json"
+  chmod 600 "${HOME}/.claude/settings.json"
 
   local skill_path skill_name
   for skill_path in "${AGENTS_DIR}/skills"/*; do
@@ -77,9 +104,12 @@ sync_configs() {
     chmod 600 "${HOME}/.gemini/config/mcp_config.json"
   fi
 
-  if [[ -f "${AGENTS_DIR}/claude/mcp.json.tpl" ]]; then
-    envsubst "${vars}" < "${AGENTS_DIR}/claude/mcp.json.tpl" > "${HOME}/.claude/.mcp.json"
-    chmod 600 "${HOME}/.claude/.mcp.json"
+  if [[ -f "${AGENTS_DIR}/claude/mcp.servers.json.tpl" ]]; then
+    merge_claude_mcp "${vars}"
+  fi
+
+  if [[ -x "${AGENTS_DIR}/proxy-toggle.sh" ]]; then
+    "${AGENTS_DIR}/proxy-toggle.sh" apply
   fi
   echo "==> Synced symlinks and rendered templates from ${AGENTS_DIR}"
 }
@@ -91,7 +121,7 @@ status_configs() {
     "${HOME}/.codex/AGENTS.md"
     "${HOME}/.gemini/GEMINI.md"
     "${HOME}/.claude/settings.json"
-    "${HOME}/.claude/.mcp.json"
+    "${CLAUDE_USER_CONFIG}"
     "${HOME}/.codex/config.toml"
     "${HOME}/.gemini/config/mcp_config.json"
     "${HOME}/.config/zed/settings.json"
@@ -116,6 +146,7 @@ check_configs() {
   echo "==> Validating shell script syntax..."
   bash -n "${AGENTS_DIR}/manage.sh"
   bash -n "${AGENTS_DIR}/figma-toggle.sh"
+  bash -n "${AGENTS_DIR}/proxy-toggle.sh"
 
   echo "==> Validating claude/settings.json..."
   jq empty "${AGENTS_DIR}/claude/settings.json"

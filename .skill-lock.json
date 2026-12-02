@@ -27,6 +27,24 @@
       "skillFolderHash": "747c924c4767b4d5fa6f1c59985c87a21c918334",
       "installedAt": "2026-09-24T17:04:02.598Z",
       "updatedAt": "2026-09-24T17:04:02.598Z"
+    },
+    "shopify": {
+      "source": "Shopify/Shopify-AI-Toolkit",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Shopify/Shopify-AI-Toolkit.git",
+      "skillPath": "skills/shopify/SKILL.md",
+      "skillFolderHash": "423b34481b3469d9cf29477c31badaf59fab3f46",
+      "installedAt": "2026-11-11T00:50:59.153Z",
+      "updatedAt": "2026-11-11T00:50:59.153Z"
+    },
+    "ucp": {
+      "source": "Shopify/Shopify-AI-Toolkit",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Shopify/Shopify-AI-Toolkit.git",
+      "skillPath": "skills/ucp/SKILL.md",
+      "skillFolderHash": "9ce879ae505cb5a6b4df0027d76c6fbbdc8880b3",
+      "installedAt": "2026-11-11T00:50:59.158Z",
+      "updatedAt": "2026-11-11T00:50:59.158Z"
     }
   },
   "dismissed": {

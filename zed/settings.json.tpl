@@ -67,24 +67,30 @@
         "--stdio"
       ],
       "env": {
-        "PATH": "${NVM_NODE_BIN}:/usr/local/bin:/usr/bin:/bin"
+        "PATH": "${NVM_NODE_BIN}:/usr/local/bin:/usr/bin:/bin",
+        "HTTP_PROXY": "",
+        "HTTPS_PROXY": "",
+        "ALL_PROXY": "",
+        "http_proxy": "",
+        "https_proxy": "",
+        "all_proxy": ""
       }
     },
-    "bitig": {
-      "enabled": true,
-      "url": "${BITIG_MCP_URL}",
-      "headers": {
-        "Authorization": "Bearer ${BITIG_API_TOKEN}"
-      }
-    },
-    "headroom": {
+    "blender": {
       "enabled": true,
       "remote": false,
-      "command": "${HEADROOM_BIN}",
+      "command": "${BLENDER_MCP_UVX_BIN}",
       "args": [
-        "mcp",
-        "serve"
-      ]
+        "blender-mcp"
+      ],
+      "env": {
+        "HTTP_PROXY": "",
+        "HTTPS_PROXY": "",
+        "ALL_PROXY": "",
+        "http_proxy": "",
+        "https_proxy": "",
+        "all_proxy": ""
+      }
     }
   },
   "soft_wrap": "editor_width",

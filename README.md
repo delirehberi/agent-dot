@@ -11,8 +11,8 @@ Unified multi-agent dotfiles, operating directives, language-specific engineerin
 - **Global / Universal:** `~/AGENTS.md` -> `~/.agents/AGENTS.md`
 - **Claude Code:**
   - `~/.claude/CLAUDE.md` -> `~/.agents/AGENTS.md`
-  - `~/.claude/settings.json` -> `~/.agents/claude/settings.json`
-  - `~/.claude/.mcp.json` (rendered from `claude/mcp.json.tpl` with `chmod 600`)
+  - `~/.claude/settings.json` (copied from `claude/settings.json` with `chmod 600`)
+  - `~/.claude.json` `mcpServers` (merged from `claude/mcp.servers.json.tpl` by `manage.sh`; other keys untouched)
   - `~/.claude/skills/<skill>` -> `~/.agents/skills/<skill>`
 - **OpenAI Codex:**
   - `~/.codex/AGENTS.md` -> `~/.agents/AGENTS.md`
@@ -34,9 +34,10 @@ Unified multi-agent dotfiles, operating directives, language-specific engineerin
 ├── Makefile                  # Standard build, verification, and deployment targets
 ├── manage.sh                 # Symlink synchronization, template rendering, and secret/path checks
 ├── figma-toggle.sh           # Shell helper (figma-on / figma-off) to toggle Figma MCPs & plugins
+├── proxy-toggle.sh           # Shell helper (proxy-on / proxy-off / proxy-status) for agent-only proxy routing
 ├── .env.secrets.example      # Template for local environment variables and MCP credentials
 ├── claude/
-│   ├── mcp.json.tpl          # Claude Code MCP server configuration template
+│   ├── mcp.servers.json.tpl  # Claude Code MCP servers, merged into ~/.claude.json by manage.sh
 │   └── settings.json         # Claude Code CLI preferences and permissions
 ├── codex/
 │   └── config.toml.tpl       # OpenAI Codex configuration template (including local Ollama profile)
@@ -87,6 +88,7 @@ Unified multi-agent dotfiles, operating directives, language-specific engineerin
    - `BITIG_API_TOKEN`: Your Bitig API bearer token
    - `NVM_NODE_BIN`: Path to your Node.js `bin` directory for stdio MCP servers
    - `HEADROOM_BIN`: Path to your `headroom` CLI binary for stdio MCP server
+   - `BLENDER_MCP_UVX_BIN`: Path to your `uvx` binary used to launch the Blender MCP server (`blender-mcp`). Blender must be running with the MCP add-on server started.
 
 3. **Validate and deploy:**
 
@@ -118,6 +120,22 @@ Then toggle Figma integrations on demand (or invoke `./figma-toggle.sh {on|off}`
 
 - `figma-on` — Enables Figma plugins/MCPs across Claude Code, OpenAI Codex, Antigravity, and Zed, and schedules a 45-minute desktop notification reminder.
 - `figma-off` — Disables Figma plugins/MCPs and locks down plugin directories across Claude Code, OpenAI Codex, Antigravity, and Zed to restore token savings.
+
+### Agent-Only Proxy Routing (`proxy-toggle.sh`)
+
+Route agent model traffic through a local proxy (default `http://127.0.0.1:9922`, the plain-HTTP `llm-log` listener) across Claude Code, OpenAI Codex, Gemini / Antigravity, and Zed while keeping all MCP servers (Bitig, Headroom, Figma, Sentry) and local Ollama traffic off the proxy.
+
+Source `proxy-toggle.sh` in your `~/.zshrc` or `~/.bashrc`:
+
+```bash
+source ~/.agents/proxy-toggle.sh
+```
+
+Then toggle proxy routing on demand (or invoke `./proxy-toggle.sh {on|off|status}` directly):
+
+- `proxy-on [proxy_url]` — Enables proxy routing for agents (defaults to `http://127.0.0.1:9922`; pass an `https://` URL only if your listener really terminates TLS), populates `NO_PROXY` with local and MCP hostnames, and exports the `llm-log` CA (`NODE_EXTRA_CA_CERTS`, `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`) when `~/.llm.log/ca.pem` / `ca-bundle.pem` exist.
+- `proxy-off` — Disables proxy routing across all agents and cleans up runtime proxy state.
+- `proxy-status` — Displays whether agent proxy routing is active, the proxy URL, and bypassed `NO_PROXY` hosts.
 
 ## Customizing Directives
 
