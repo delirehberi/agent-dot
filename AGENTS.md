@@ -6,10 +6,11 @@ When working on project files, automatically apply the specific guidelines from 
 * **Haskell (`.hs`, `stack.yaml`, `cabal.project`):** Load `~/.agents/languages.d/haskell.md`
 * **PHP / Symfony (`composer.json`, `Symfony` structure):** Load `~/.agents/languages.d/php.md`
 * **Node.js (`package.json`, `.nvmrc`):** Load `~/.agents/languages.d/nodejs.md`
-* **Cloudflare Workers (`wrangler.toml`, `wrangler.json`):** Load `~/.agents/devops.d/cloudflare.md`
+* **TypeScript (`package.json`, `.nvmrc`, `.ts`, `.tsx`):** Load `~/.agents/languages.d/typescript.md`
+* **Cloudflare Workers (`wrangler.toml`, `wrangler.json`, `wrangler.jsonc`):** Load `~/.agents/devops.d/cloudflare.md`. For Workers code, these rules override the Node.js ones where they conflict.
 * **Python (`pyproject.toml`, `requirements.txt`):** Load `~/.agents/languages.d/python.md`
 
-> **Instruction:** Before generating or editing code in any language, check for the presence of the corresponding configuration file in `~/.agents/languages.d/` and adhere strictly to its principles.
+> **Instruction:** Before generating or editing code in any language, check for the presence of the corresponding configuration file in `~/.agents/languages.d/` and adhere strictly to its principles. You can merge multiple languages.d files when you need it (nodejs + typescript + cloudflare)
 
 ## Core Principles & Execution
 * **Strict Plan Adherence:** Once an implementation plan is approved, follow it exactly as agreed. Never unilaterally alter, substitute, or pivot to an alternative path—even if you believe the end result is functionally equivalent.
@@ -31,6 +32,8 @@ When working on project files, automatically apply the specific guidelines from 
 3. **Task Tracking (Bitig is the plan):** Every plan, roadmap, task list, audit or review finding is recorded as Bitig tasks via the `bitig` MCP (load the `bitig-planning` skill first).
    * **Plan mode included:** Bitig MCP calls (`list_tasks`, `add_task`, `update_task`) are planning actions, not implementation. They are explicitly allowed, and required, while in plan mode, even though plan mode forbids other writes.
    * **Order in plan mode:** (1) explore read-only, (2) create the Bitig tasks for the plan (status `todo`), (3) write the plan file as a short summary that lists the Bitig task IDs and titles, (4) only then request approval. Never request approval for a plan that has no Bitig tasks.
+   * **If the harness blocks writes in plan mode:** list the tasks in the plan file and create them in Bitig right after the plan is approved.
+   * **Task approval:** new tasks are `pendingApproval`; approving a plan does not approve them. Ask me to approve them in Bitig before moving any to `in_progress`.
    * **During implementation:** set each task to `in_progress` when starting it and `complete_task` when it is verified. Steps that were skipped or not verified stay `todo`.
    * A plan file or Markdown document never replaces Bitig tasks, and tracking never goes into `ROADMAP.md`/`TASKS.md`-style files.
 
@@ -104,7 +107,8 @@ Code is only complete when:
 ## GIT Related works
 * **Messages:** Never add your name to commit messages. Always ask me if this tasks have tickets in JIRA or other project management tools, I will give you ticket number and you will add that to end of message like #PROJECT-NUMBER etcs. To connect commit to ticket. 
 * **Commit:** Do not run commit without getting authorization or approval from me 
-* **Deploy:** Never run any deploy command (`wrangler deploy`, `make deploy`, `pnpm deploy`, etc.) without explicit authorization or approval from me.
+* **Github:** Do not run anything related with github. Do not create pull-requests or do not push any repo.
+* **Merge:** Always use Rebase instead of merge
 
 
 # graphify
@@ -112,7 +116,7 @@ Code is only complete when:
 When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
 
 ## Tool & MCP Guardrails
-- **Figma MCP Check:** All Figma MCPs and plugins are disabled by default to save tokens. Whenever the user shares a `figma.com` URL, mentions Figma, or asks to implement a UI from a design, STOP immediately before writing code and remind the user: *"⚠️ Figma MCP is currently disabled. Run `figma-on` (which enables Figma across Claude, Codex, Antigravity, and Zed) before we continue, and remember to turn it off after!"*
+- **Figma MCP Check:** All Figma MCPs and plugins are disabled by default to save tokens. Whenever the user shares a `figma.com` URL, mentions Figma, or asks to implement a UI from a design, STOP immediately before writing code and remind the user: *"⚠️ Figma MCP is currently disabled. Run `figma-on` (which enables Figma across Claude, Codex, and Antigravity) before we continue, and remember to turn it off after!"*
 
 
 ## Anti-slop rules (DO NOT)
