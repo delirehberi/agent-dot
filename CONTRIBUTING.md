@@ -12,9 +12,9 @@ Thank you for your interest in contributing to `agent-dots`!
    - Communicate exclusively in English across all documentation, plans, and directives.
 3. **Verification Before Submitting:**
    - Run `make check` (or `make dev`) before opening a pull request to verify:
-     - `manage.sh` and `figma-toggle.sh` syntax (`bash -n`)
-     - Valid JSON in `claude/settings.json`
-     - Zero hardcoded personal paths or private endpoints
+     - `manage.sh`, `figma-toggle.sh`, and `proxy-toggle.sh` syntax (`bash -n`)
+     - Valid JSON in `claude/settings.json` and the MCP JSON templates
+     - Zero hardcoded personal paths, private endpoints, or tracked symlinks with absolute targets
      - Complete coverage of template variables in `.env.secrets.example`
 
 ## Adding a New Language or Framework Directive

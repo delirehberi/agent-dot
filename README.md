@@ -1,16 +1,15 @@
 # agent-dots (`~/.agents`)
 
-Unified multi-agent dotfiles, operating directives, language-specific engineering standards, skills, and editor/CLI configuration templates for **Claude Code**, **OpenAI Codex**, **Google Gemini / Antigravity**, and **Zed**.
+Unified multi-agent dotfiles, operating directives, language-specific engineering standards, skills, and editor/CLI configuration templates for **Claude Code**, **OpenAI Codex**, and **Google Gemini / Antigravity**.
 
 ## Overview
 
-`agent-dots` maintains a single source of truth (`AGENTS.md`, `languages.d/`, `devops.d/`, `skills/`, and tool templates) inside `~/.agents` and synchronizes symlinks and secret-interpolated configurations across all local AI coding agents and editors.
+`agent-dots` maintains a single source of truth (`AGENTS.md`, `languages.d/`, `devops.d/`, `skills/`, and tool templates) inside `~/.agents` and synchronizes rule references, skill symlinks, and secret-interpolated configurations across all local AI coding agents.
 
-### Supported Tools & Symlink Targets
+### Supported Tools & Targets
 
-- **Global / Universal:** `~/AGENTS.md` -> `~/.agents/AGENTS.md`
 - **Claude Code:**
-  - `~/.claude/CLAUDE.md` -> `~/.agents/AGENTS.md`
+  - `~/.claude/CLAUDE.md` (one-line file importing `~/.agents/AGENTS.md`)
   - `~/.claude/settings.json` (copied from `claude/settings.json` with `chmod 600`)
   - `~/.claude.json` `mcpServers` (merged from `claude/mcp.servers.json.tpl` by `manage.sh`; other keys untouched)
   - `~/.claude/skills/<skill>` -> `~/.agents/skills/<skill>`
@@ -19,12 +18,10 @@ Unified multi-agent dotfiles, operating directives, language-specific engineerin
   - `~/.codex/config.toml` (rendered from `codex/config.toml.tpl` with `chmod 600`)
   - `~/.codex/skills/<skill>` -> `~/.agents/skills/<skill>`
 - **Gemini / Antigravity:**
-  - `~/.gemini/GEMINI.md` -> `~/.agents/AGENTS.md`
+  - `~/.gemini/GEMINI.md` (one-line file importing `~/.agents/AGENTS.md`)
   - `~/.gemini/config/mcp_config.json` (rendered from `gemini/mcp_config.json.tpl` with `chmod 600`)
   - `~/.gemini/config/skills/<skill>` -> `~/.agents/skills/<skill>`
   - `~/.gemini/skills/<skill>` -> `~/.agents/skills/<skill>`
-- **Zed Editor:**
-  - `~/.config/zed/settings.json` (rendered from `zed/settings.json.tpl` with `chmod 600`)
 
 ## Repository Structure
 
@@ -41,6 +38,8 @@ Unified multi-agent dotfiles, operating directives, language-specific engineerin
 │   └── settings.json         # Claude Code CLI preferences and permissions
 ├── codex/
 │   └── config.toml.tpl       # OpenAI Codex configuration template (including local Ollama profile)
+├── cursor/
+│   └── mcp.json.tpl          # Cursor MCP servers, merged into ~/.cursor/mcp.json by manage.sh
 ├── devops.d/
 │   └── cloudflare.md         # Cloudflare Workers & edge runtime directives
 ├── gemini/
@@ -51,13 +50,13 @@ Unified multi-agent dotfiles, operating directives, language-specific engineerin
 │   ├── php.md                # PHP 8+ / Symfony strict typing and Clean Architecture directives
 │   └── python.md             # Python typing, async resource management, and design directives
 ├── skills/
-│   ├── bitig-planning/       # Task & roadmap tracking skill via Bitig MCP
+│   ├── bitig-planning/       # Local, untracked link to the Bitig task tracking skill
 │   ├── find-skills/          # Skill discovery helper
 │   ├── graphify/             # Codebase & corpus knowledge graph builder and query skill
 │   ├── hallmark/             # Anti-AI-slop frontend design & audit skill
-│   └── microsoft-foundry/    # Azure AI Foundry skill suite
-└── zed/
-    └── settings.json.tpl     # Zed editor & ACP agent configuration template
+│   ├── microsoft-foundry/    # Azure AI Foundry skill suite
+│   ├── shopify/              # Shopify developer surfaces skill
+│   └── ucp/                  # Universal Commerce Protocol CLI skill
 ```
 
 ## Prerequisites
@@ -83,12 +82,16 @@ Unified multi-agent dotfiles, operating directives, language-specific engineerin
    ```
 
    Edit `.env.secrets` with your credentials and paths:
-   - `FIGMA_API_KEY`: Your Figma Developer MCP token
    - `BITIG_MCP_URL`: Your Bitig MCP endpoint URL
    - `BITIG_API_TOKEN`: Your Bitig API bearer token
-   - `NVM_NODE_BIN`: Path to your Node.js `bin` directory for stdio MCP servers
    - `HEADROOM_BIN`: Path to your `headroom` CLI binary for stdio MCP server
    - `BLENDER_MCP_UVX_BIN`: Path to your `uvx` binary used to launch the Blender MCP server (`blender-mcp`). Blender must be running with the MCP add-on server started.
+
+   The `bitig-planning` skill ships with Bitig, not with this repository. Link it from your Bitig checkout:
+
+   ```bash
+   ln -s /path/to/bitig/skills/bitig-planning skills/bitig-planning
+   ```
 
 3. **Validate and deploy:**
 
@@ -102,8 +105,8 @@ Unified multi-agent dotfiles, operating directives, language-specific engineerin
 All operations are encapsulated in the `Makefile`:
 
 - `make dev` — Validate script syntax, verify JSON validity, ensure no hardcoded personal paths or domains leak into tracked files, and display symlink/git status.
-- `make deploy` (or `make sync`) — Create/update symlinks and render `zed/settings.json.tpl` and `codex/config.toml.tpl` using `.env.secrets`.
-- `make status` — Inspect active symlinks in `$HOME` and `git status` of `~/.agents`.
+- `make deploy` (or `make sync`) — Write the rule references, link skills, copy `claude/settings.json`, and render the Codex, Gemini, Claude MCP, and Cursor MCP templates using `.env.secrets`. Grok Build has no template of its own: it [loads the Claude and Cursor MCP configs](https://docs.grok.com/build/features/mcp-servers) by default.
+- `make status` — Inspect the installed targets in `$HOME` and `git status` of `~/.agents`.
 - `make check` — Run static checks (`bash -n`, `jq`, personal-path scan, and template variable coverage).
 
 ### Token Hygiene: Toggling Figma MCP (`figma-toggle.sh`)
@@ -118,12 +121,12 @@ source ~/.agents/figma-toggle.sh
 
 Then toggle Figma integrations on demand (or invoke `./figma-toggle.sh {on|off}` directly):
 
-- `figma-on` — Enables Figma plugins/MCPs across Claude Code, OpenAI Codex, Antigravity, and Zed, and schedules a 45-minute desktop notification reminder.
-- `figma-off` — Disables Figma plugins/MCPs and locks down plugin directories across Claude Code, OpenAI Codex, Antigravity, and Zed to restore token savings.
+- `figma-on` — Enables Figma plugins/MCPs across Claude Code, OpenAI Codex, and Antigravity, and schedules a 45-minute desktop notification reminder.
+- `figma-off` — Disables Figma plugins/MCPs and locks down plugin directories across Claude Code, OpenAI Codex, and Antigravity to restore token savings.
 
 ### Agent-Only Proxy Routing (`proxy-toggle.sh`)
 
-Route agent model traffic through a local proxy (default `http://127.0.0.1:9922`, the plain-HTTP `llm-log` listener) across Claude Code, OpenAI Codex, Gemini / Antigravity, and Zed while keeping all MCP servers (Bitig, Headroom, Figma, Sentry) and local Ollama traffic off the proxy.
+Route agent model traffic through a local proxy (default `http://127.0.0.1:9922`, the plain-HTTP `llm-log` listener) across Claude Code, OpenAI Codex, and Gemini / Antigravity while keeping all MCP servers (Bitig, Headroom, Figma, Sentry) and local Ollama traffic off the proxy.
 
 Source `proxy-toggle.sh` in your `~/.zshrc` or `~/.bashrc`:
 
@@ -141,7 +144,7 @@ Then toggle proxy routing on demand (or invoke `./proxy-toggle.sh {on|off|status
 
 - **Global Rules:** Edit `AGENTS.md` to adjust planning workflows, token hygiene rules, or git policies.
 - **Language Stack Rules:** Add `<language>.md` under `languages.d/` or `devops.d/` and reference the trigger condition in `AGENTS.md`.
-- **Editor & CLI Templates:** Edit `zed/settings.json.tpl` or `codex/config.toml.tpl` using `${VAR_NAME}` placeholders, add any new variable names to `.env.secrets.example` and `.env.secrets`, and run `make deploy`.
+- **CLI Templates:** Edit `codex/config.toml.tpl` or the MCP templates using `${VAR_NAME}` placeholders, add any new variable names to `.env.secrets.example` and `.env.secrets`, and run `make deploy`.
 
 ## License
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Toggle agent-only HTTP/HTTPS proxy routing across Claude Code, OpenAI Codex,
-# Gemini / Antigravity, and Zed while keeping all MCP servers (Bitig, Headroom,
+# and Gemini / Antigravity while keeping all MCP servers (Bitig, Headroom,
 # Figma, Sentry, etc.) and local services (Ollama) off the proxy.
 #
 # Source this file in ~/.bashrc or ~/.zshrc to use `proxy-on`, `proxy-off`,
-# and `proxy-status`, or invoke directly: ./proxy-toggle.sh {on|off|status|apply}
+# and `proxy-status`, or invoke directly: ./proxy-toggle.sh {on|off|status|apply|run}
 
 # llm-log listens as a plain-HTTP forward proxy (it MITMs TLS to upstream hosts),
 # so the proxy URL scheme must be http:// even for HTTPS traffic.
@@ -97,7 +97,7 @@ _agent_proxy_build_no_proxy() {
   # 2. Extract HTTP MCP server hosts from rendered Claude and Gemini/Antigravity MCP JSON files
   local json_file
   if command -v jq >/dev/null 2>&1; then
-    for json_file in "${HOME}/.gemini/config/mcp_config.json"; do
+    for json_file in "${HOME}/.claude.json" "${HOME}/.gemini/config/mcp_config.json"; do
       [[ -f "${json_file}" ]] || continue
       while IFS= read -r url; do
         host="$(_agent_proxy_extract_host "${url}")"
@@ -170,7 +170,7 @@ _agent_proxy_update_claude_json() {
 
   [[ -e "${claude_file}" ]] || return 0
   if [[ -L "${claude_file}" ]]; then
-    echo "ℹ️  Skipping ~/.claude/settings.json direct edit (currently a symlink; run 'make deploy' once to materialize it). Shell & Zed ACP wrappers are active."
+    echo "ℹ️  Skipping ~/.claude/settings.json direct edit (currently a symlink; run 'make deploy' once to materialize it). Shell wrappers are active."
     return 0
   fi
   if ! command -v jq >/dev/null 2>&1; then
@@ -263,67 +263,6 @@ _agent_proxy_update_codex_env() {
   fi
 }
 
-_agent_proxy_update_zed_json() {
-  local mode="${1}"
-  local proxy_url="${2:-}"
-  local no_proxy="${3:-}"
-  local zed_file="${HOME}/.config/zed/settings.json"
-
-  [[ -f "${zed_file}" && ! -L "${zed_file}" ]] || return 0
-  if ! command -v jq >/dev/null 2>&1; then
-    echo "Error: jq is required to update ${zed_file}." >&2
-    return 1
-  fi
-
-  local tmp_file
-  tmp_file="$(mktemp "${HOME}/.config/zed/settings.json.tmp.XXXXXX")" || return 1
-  chmod 600 "${tmp_file}"
-
-  # Preserve leading JSONC // header lines
-  grep -E '^[[:space:]]*//' "${zed_file}" > "${tmp_file}" 2>/dev/null || true
-
-  if [[ "${mode}" == "on" ]]; then
-    local ca_json
-    ca_json="$(_agent_proxy_ca_json)" || { rm -f "${tmp_file}"; return 1; }
-    if ! sed '/^[[:space:]]*\/\//d' "${zed_file}" | jq --arg proxy "${proxy_url}" --arg no_proxy "${no_proxy}" --argjson ca "${ca_json}" '
-      .proxy = $proxy
-      | if (.agent_servers | type) == "object" then
-          .agent_servers |= with_entries(
-            .value.env = ((.value.env // {}) + {
-              HTTP_PROXY: $proxy,
-              HTTPS_PROXY: $proxy,
-              NO_PROXY: $no_proxy,
-              http_proxy: $proxy,
-              https_proxy: $proxy,
-              no_proxy: $no_proxy
-            } + $ca)
-          )
-        else . end
-    ' >> "${tmp_file}"; then
-      rm -f "${tmp_file}"
-      return 1
-    fi
-  else
-    if ! sed '/^[[:space:]]*\/\//d' "${zed_file}" | jq --arg cert "${AGENT_PROXY_CA_CERT}" --arg bundle "${AGENT_PROXY_CA_BUNDLE}" '
-      .proxy = ""
-      | if (.agent_servers | type) == "object" then
-          .agent_servers |= with_entries(
-            if (.value.env | type) == "object" then
-              .value.env |= del(.HTTP_PROXY, .HTTPS_PROXY, .NO_PROXY, .http_proxy, .https_proxy, .no_proxy)
-              | .value.env |= with_entries(select(.value != $cert and .value != $bundle))
-              | if (.value.env | length) == 0 then del(.value.env) else . end
-            else . end
-          )
-        else . end
-    ' >> "${tmp_file}"; then
-      rm -f "${tmp_file}"
-      return 1
-    fi
-  fi
-
-  mv -f "${tmp_file}" "${zed_file}"
-}
-
 _agent_proxy_validate_url() {
   local candidate="${1:-}"
   if [[ -z "${candidate}" ]]; then
@@ -362,9 +301,8 @@ proxy-on() {
 
   _agent_proxy_update_claude_json "on" "${proxy_url}" "${no_proxy}" || return 1
   _agent_proxy_update_codex_env "on" "${proxy_url}" "${no_proxy}" || return 1
-  _agent_proxy_update_zed_json "on" "${proxy_url}" "${no_proxy}" || return 1
 
-  echo "🌐 Agent proxy ENABLED -> ${proxy_url} (Claude, Codex, Antigravity, Zed)."
+  echo "🌐 Agent proxy ENABLED -> ${proxy_url} (Claude, Codex, Antigravity)."
   echo "   Bypassing proxy (MCPs & local): ${no_proxy}"
 }
 
@@ -372,8 +310,7 @@ proxy-off() {
   rm -f "${AGENT_PROXY_STATE_FILE}"
   _agent_proxy_update_claude_json "off" || return 1
   _agent_proxy_update_codex_env "off" || return 1
-  _agent_proxy_update_zed_json "off" || return 1
-  echo "🔌 Agent proxy DISABLED across Claude, Codex, Antigravity, and Zed."
+  echo "🔌 Agent proxy DISABLED across Claude, Codex, and Antigravity."
 }
 
 proxy-status() {
@@ -402,7 +339,6 @@ _agent_proxy_reapply_if_enabled() {
   no_proxy="$(_agent_proxy_build_no_proxy)"
   _agent_proxy_update_claude_json "on" "${proxy_url}" "${no_proxy}"
   _agent_proxy_update_codex_env "on" "${proxy_url}" "${no_proxy}"
-  _agent_proxy_update_zed_json "on" "${proxy_url}" "${no_proxy}"
 }
 
 _agent_run_with_proxy() {
@@ -434,31 +370,21 @@ _agent_run_with_proxy() {
   command "${tool_bin}" "$@"
 }
 
-_agent_run_zed_with_no_proxy() {
-  local enabled
-  enabled="$(_agent_proxy_read_state "AGENT_PROXY_ENABLED" || true)"
-  if [[ "${enabled}" == "true" ]]; then
-    local no_proxy
-    no_proxy="$(_agent_proxy_read_state "AGENT_NO_PROXY" || true)"
-    NO_PROXY="${no_proxy}" no_proxy="${no_proxy}" command zed "$@"
-    return $?
-  fi
-  command zed "$@"
-}
-
 if _agent_proxy_is_sourced; then
-  claude()      { _agent_run_with_proxy claude "$@"; }
-  codex()       { _agent_run_with_proxy codex "$@"; }
-  agy()         { _agent_run_with_proxy agy "$@"; }
-  gemini()      { _agent_run_with_proxy gemini "$@"; }
-  antigravity() { _agent_run_with_proxy antigravity "$@"; }
-  zed()         { _agent_run_zed_with_no_proxy "$@"; }
+  # Wrappers embed the script path and call it, because agent shell snapshots
+  # copy these functions without the `_` helpers or variables defined above.
+  _agent_proxy_script="$(_agent_proxy_resolve_agents_dir)/proxy-toggle.sh"
+  for _agent_proxy_tool in claude codex agy gemini antigravity; do
+    eval "${_agent_proxy_tool}() { $(printf '%q' "${_agent_proxy_script}") run ${_agent_proxy_tool} \"\$@\"; }"
+  done
+  unset _agent_proxy_script _agent_proxy_tool
 else
   case "${1:-status}" in
     on)     shift; proxy-on "$@" ;;
     off)    proxy-off ;;
     status) proxy-status ;;
     apply)  _agent_proxy_reapply_if_enabled ;;
-    *)      echo "Usage: ${0} {on [proxy_url]|off|status|apply} (or source this file for proxy-on / proxy-off / proxy-status)" >&2; exit 1 ;;
+    run)    shift; _agent_run_with_proxy "$@" ;;
+    *)      echo "Usage: ${0} {on [proxy_url]|off|status|apply|run <tool> [args]} (or source this file for proxy-on / proxy-off / proxy-status)" >&2; exit 1 ;;
   esac
 fi
