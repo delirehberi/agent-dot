@@ -48,6 +48,6 @@ These limits apply to every TypeScript file, **including tests**. ESLint enforce
 
 A task is finished only when:
 
-1. `make check` passes (lint, typecheck, build, test).
+1. The check for this stage passes (see Verification Tiers in `AGENTS.md`). The full check covers lint, typecheck, build and test.
 2. No file you touched is over the limits, and no new suppressions or disable comments were added.
 3. Any file you touched that was already over the limit is no longer longer than it was. Leave code no worse than you found it.

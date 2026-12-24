@@ -64,6 +64,6 @@ These limits apply to every PHP file, **including tests**. Static analysis enfor
 
 ### Definition of Done
 A task is finished only when:
-1. The full check passes: PHP-CS-Fixer/PHPCS, PHPStan, PHPMD and PHPUnit (e.g. `composer check` or `make check`).
+1. The check for this stage passes (see Verification Tiers in `AGENTS.md`). The full check covers PHP-CS-Fixer/PHPCS, PHPStan, PHPMD and PHPUnit (e.g. `composer check` or `make check`).
 2. No file you touched is over the limits, and no new suppressions, ignores or baseline entries were added.
 3. Any class you touched that was already over the limit is no longer longer than it was. Leave code no worse than you found it.

@@ -37,6 +37,21 @@ When working on project files, automatically apply the specific guidelines from 
    * **During implementation:** set each task to `in_progress` when starting it and `complete_task` when it is verified. Steps that were skipped or not verified stay `todo`.
    * A plan file or Markdown document never replaces Bitig tasks, and tracking never goes into `ROADMAP.md`/`TASKS.md`-style files.
 
+## Verification Tiers
+This section decides which check command to run at each stage.
+
+| Stage | Command | Runs |
+|---|---|---|
+| While editing | Only the tests for the code being changed | As needed |
+| Task done, or child merged into an umbrella | `make check-fast BASE=<ref>` | Once |
+| Before merging into `master`/`main` | `make check`, after rebasing on it | Once |
+
+* **`BASE`:** the branch the task started from. For a child merge, the umbrella commit before that merge.
+* **`check-fast` contract (each project implements it):** lint, typecheck and the tests affected by `BASE...HEAD` plus uncommitted changes. It runs the full `check` itself when the diff touches lockfiles, migrations, build/test/lint config, the `Makefile` or shared test setup.
+* **No repeat runs:** do not rerun a passing check on unchanged code. After a failure, rerun only the failing part until it passes, then run the stage's command once.
+* **Tools and skills:** where one says to run `make check` for a task or child merge (e.g. Bitig's `report_child_merge`), the table above decides the command. Report the command actually run (e.g. to `report_checks`).
+* **No `check-fast` target:** propose adding it in the plan. Until it exists, run `make check` once at task completion; do not invent a substitute.
+
 ## Code Quality & Engineering Standards
 * **Production-Grade Code:** Always generate production-ready code that adheres to industry best practices and open-source standards.
 * **No `TODO`s:** Do not leave `TODO` comments in code. Take a step back, rethink the solution, and write the complete, required code immediately.
