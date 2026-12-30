@@ -39,3 +39,8 @@ command = "${BLENDER_MCP_UVX_BIN}"
 args = ["blender-mcp"]
 env = { HTTP_PROXY = "", HTTPS_PROXY = "", ALL_PROXY = "", http_proxy = "", https_proxy = "", all_proxy = "" }
 
+[mcp_servers.colab-mcp]
+command = "${COLAB_MCP_UVX_BIN}"
+args = ["git+https://github.com/googlecolab/colab-mcp@b85ab6ec5206e06fdd289ff4ff3f9c4ee767b422"]
+startup_timeout_sec = 60
+env = { HTTP_PROXY = "", HTTPS_PROXY = "", ALL_PROXY = "", http_proxy = "", https_proxy = "", all_proxy = "" }

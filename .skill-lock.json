@@ -1,67 +1,73 @@
 {
-  "version": 3,
-  "skills": {
-    "microsoft-foundry": {
-      "source": "microsoft/azure-skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/microsoft/azure-skills.git",
-      "skillPath": ".github/plugins/azure-skills/skills/microsoft-foundry/SKILL.md",
-      "skillFolderHash": "",
-      "installedAt": "2026-03-17T22:35:08.019Z",
-      "updatedAt": "2026-09-24T11:39:11.779Z"
-    },
-    "find-skills": {
-      "source": "vercel-labs/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "skillPath": "skills/find-skills/SKILL.md",
-      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
-      "installedAt": "2026-09-07T15:09:27.474Z",
-      "updatedAt": "2026-09-07T15:09:27.474Z"
-    },
-    "hallmark": {
-      "source": "nutlope/hallmark",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/nutlope/hallmark.git",
-      "skillPath": "skills/hallmark/SKILL.md",
-      "skillFolderHash": "747c924c4767b4d5fa6f1c59985c87a21c918334",
-      "installedAt": "2026-09-24T17:04:02.598Z",
-      "updatedAt": "2026-09-24T17:04:02.598Z"
-    },
-    "shopify": {
-      "source": "Shopify/Shopify-AI-Toolkit",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/Shopify/Shopify-AI-Toolkit.git",
-      "skillPath": "skills/shopify/SKILL.md",
-      "skillFolderHash": "423b34481b3469d9cf29477c31badaf59fab3f46",
-      "installedAt": "2026-11-11T00:50:59.153Z",
-      "updatedAt": "2026-11-11T00:50:59.153Z"
-    },
-    "ucp": {
-      "source": "Shopify/Shopify-AI-Toolkit",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/Shopify/Shopify-AI-Toolkit.git",
-      "skillPath": "skills/ucp/SKILL.md",
-      "skillFolderHash": "9ce879ae505cb5a6b4df0027d76c6fbbdc8880b3",
-      "installedAt": "2026-11-11T00:50:59.158Z",
-      "updatedAt": "2026-11-11T00:50:59.158Z"
-    }
-  },
   "dismissed": {
     "findSkillsPrompt": true
   },
   "lastSelectedAgents": [
     "amp",
-    "antigravity",
-    "antigravity-cli",
     "cline",
     "codex",
     "cursor",
-    "deepagents",
+    "droid",
+    "fx",
     "gemini-cli",
     "github-copilot",
+    "goose",
+    "kilo",
     "kimi-code-cli",
     "opencode",
-    "warp"
-  ]
+    "pi",
+    "warp",
+    "zed",
+    "zencoder",
+    "claude-code"
+  ],
+  "lastSelectedScope": "project",
+  "skills": {
+    "find-skills": {
+      "installedAt": "2026-09-07T15:09:27.474Z",
+      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/skills.git",
+      "updatedAt": "2026-09-07T15:09:27.474Z"
+    },
+    "hallmark": {
+      "installedAt": "2026-09-24T17:04:02.598Z",
+      "skillFolderHash": "747c924c4767b4d5fa6f1c59985c87a21c918334",
+      "skillPath": "skills/hallmark/SKILL.md",
+      "source": "nutlope/hallmark",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/nutlope/hallmark.git",
+      "updatedAt": "2026-09-24T17:04:02.598Z"
+    },
+    "microsoft-foundry": {
+      "installedAt": "2026-03-17T22:35:08.019Z",
+      "skillFolderHash": "",
+      "skillPath": ".github/plugins/azure-skills/skills/microsoft-foundry/SKILL.md",
+      "source": "microsoft/azure-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/microsoft/azure-skills.git",
+      "updatedAt": "2026-09-24T11:39:11.779Z"
+    },
+    "shopify": {
+      "installedAt": "2026-11-11T00:50:59.153Z",
+      "skillFolderHash": "423b34481b3469d9cf29477c31badaf59fab3f46",
+      "skillPath": "skills/shopify/SKILL.md",
+      "source": "Shopify/Shopify-AI-Toolkit",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Shopify/Shopify-AI-Toolkit.git",
+      "updatedAt": "2026-11-11T00:50:59.153Z"
+    },
+    "ucp": {
+      "installedAt": "2026-11-11T00:50:59.158Z",
+      "skillFolderHash": "9ce879ae505cb5a6b4df0027d76c6fbbdc8880b3",
+      "skillPath": "skills/ucp/SKILL.md",
+      "source": "Shopify/Shopify-AI-Toolkit",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Shopify/Shopify-AI-Toolkit.git",
+      "updatedAt": "2026-11-11T00:50:59.158Z"
+    }
+  },
+  "version": 3
 }

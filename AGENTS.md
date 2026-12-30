@@ -9,6 +9,7 @@ When working on project files, automatically apply the specific guidelines from 
 * **TypeScript (`package.json`, `.nvmrc`, `.ts`, `.tsx`):** Load `~/.agents/languages.d/typescript.md`
 * **Cloudflare Workers (`wrangler.toml`, `wrangler.json`, `wrangler.jsonc`):** Load `~/.agents/devops.d/cloudflare.md`. For Workers code, these rules override the Node.js ones where they conflict.
 * **Python (`pyproject.toml`, `requirements.txt`):** Load `~/.agents/languages.d/python.md`
+* **Rust (`Cargo.toml`, `.rs`, `rust-toolchain.toml`):** Load `~/.agents/languages.d/rust.md`
 
 > **Instruction:** Before generating or editing code in any language, check for the presence of the corresponding configuration file in `~/.agents/languages.d/` and adhere strictly to its principles. You can merge multiple languages.d files when you need it (nodejs + typescript + cloudflare)
 
@@ -191,3 +192,23 @@ re-read your diff and delete anything that fails "is this actually needed?"
    - Use `headroom_compress` on large tool outputs, logs, search results, JSON payloads, or file excerpts before reasoning over them across turns to save context window space.
    - Use `headroom_retrieve` (passing the `hash` from `headroom_compress` or `[... hash=<hash>]` compression markers) whenever exact uncompressed details are needed, rather than re-running commands or re-reading full files.
    - Use `headroom_stats` when inspecting session token and compression savings.
+
+## Data access
+
+- Load only what you return. One result means one query that finds that row.
+- Never load a list and then use `.find()`, `.filter()`, `.some()` or `.length`
+  on it in code. Put the condition, limit or count in the query.
+- If `StorageProvider` or a store has no method for what you need, add one with
+  its contract test. A missing method is no reason to load everything.
+- Select only the columns you use. Lists never include descriptions, activity
+  or comments.
+- No query inside a loop. Use one query for all the IDs.
+- Load each thing once per request and pass it on. Check what your helpers load.
+- Every list has a limit and paging. Filter columns need an index.
+- MCP and API responses return what the caller needs, not `...task`. Say what
+  was left out.
+- Timers and polling never load full lists.
+- Test new reads with the 750-task fixture. The number of queries must not grow
+  with the number of tasks.
+
+Full loads are allowed only for backup, export and migrations. Say why in a comment.
